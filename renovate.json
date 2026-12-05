@@ -2,6 +2,7 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "customManagers": [
     {
+      "description": "Track the upstream OpenWhispr release recorded in release.json.",
       "customType": "regex",
       "fileMatch": ["^release\\.json$"],
       "matchStrings": [
