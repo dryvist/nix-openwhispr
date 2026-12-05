@@ -45,30 +45,35 @@ in
     };
     modelBootstrap = lib.mkOption {
       type = lib.types.bool;
-      default = true;
+      default = false;
       description = "Link the pinned local Whisper, diarization, and semantic-search models.";
     };
     autoStart = lib.mkOption {
       type = lib.types.bool;
-      default = true;
+      default = false;
       description = "Launch OpenWhispr when the user logs in.";
     };
     localTranscriptionProvider = lib.mkOption {
-      type = lib.types.enum [
-        "whisper"
-        "parakeet"
-      ];
-      default = "whisper";
+      type = lib.types.nullOr (
+        lib.types.enum [
+          "whisper"
+          "parakeet"
+        ]
+      );
+      default = null;
+      example = "whisper";
       description = "Local engine pre-warmed by the upstream application at startup.";
     };
     whisperModel = lib.mkOption {
-      type = lib.types.str;
-      default = "base";
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "base";
       description = "Pinned upstream Whisper model name pre-warmed for local transcription.";
     };
     parakeetModel = lib.mkOption {
-      type = lib.types.str;
-      default = "parakeet-tdt-0.6b-v3";
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "parakeet-tdt-0.6b-v3";
       description = "Parakeet model pre-warmed when localTranscriptionProvider is parakeet.";
     };
     notesDirectory = lib.mkOption {

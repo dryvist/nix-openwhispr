@@ -128,9 +128,9 @@ nix run "github:dryvist/nix-openwhispr?ref=v1.11.0"
 }
 ```
 
-The module installs the application and manages a user launch agent. The
-application's own menu bar controls remain available independently of the
-launch agent.
+Enabling the module alone installs the application and configures nothing. With
+`autoStart`, it also manages a user launch agent. The application's own menu bar
+controls work with or without the launch agent.
 
 The launch agent starts the application's own named executable directly, so
 privacy and background-item entries carry the application's name rather than a
@@ -138,7 +138,8 @@ shell or interpreter.
 
 ## Usage
 
-Set options under `programs.openwhispr` in a Home Manager configuration.
+Set options under `programs.openwhispr` in a Home Manager configuration. Every
+option defaults to a plain upstream install.
 
 ### Module options
 
@@ -148,12 +149,12 @@ Set options under `programs.openwhispr` in a Home Manager configuration.
 | `programs.openwhispr.version` | string | `"latest"` | Upstream release version to package (`"latest"`, `"1.11.0"`, `"1.8.3"`). |
 | `programs.openwhispr.package` | package | `openwhispr.packages.${system}.default` | Application package derivation. |
 | `programs.openwhispr.models` | package | `openwhispr.packages.${system}.models` | Local models package linked into upstream cache paths. |
-| `programs.openwhispr.modelBootstrap` | boolean | `true` | Link hash-pinned local Whisper, diarization, and search models. |
-| `programs.openwhispr.autoStart` | boolean | `true` | Start OpenWhispr at user login via a macOS launchd agent. |
+| `programs.openwhispr.modelBootstrap` | boolean | `false` | Link hash-pinned local Whisper, diarization, and search models. |
+| `programs.openwhispr.autoStart` | boolean | `false` | Start OpenWhispr at user login via a macOS launchd agent. |
 | `programs.openwhispr.launchdLabel` | string | `"com.dryvist.nix-openwhispr"` | Label identifier for the launchd agent plist. |
-| `programs.openwhispr.localTranscriptionProvider` | enum | `"whisper"` | Local engine pre-warmed at startup (`"whisper"` or `"parakeet"`). |
-| `programs.openwhispr.whisperModel` | string | `"base"` | Pinned Whisper model pre-warmed for local transcription (`LOCAL_WHISPER_MODEL`). |
-| `programs.openwhispr.parakeetModel` | string | `"parakeet-tdt-0.6b-v3"` | Parakeet model pre-warmed when provider is parakeet (`PARAKEET_MODEL`). |
+| `programs.openwhispr.localTranscriptionProvider` | null or enum | `null` | Local engine pre-warmed at startup (`"whisper"` or `"parakeet"`). |
+| `programs.openwhispr.whisperModel` | null or string | `null` | Pinned Whisper model pre-warmed for local transcription (`LOCAL_WHISPER_MODEL`). |
+| `programs.openwhispr.parakeetModel` | null or string | `null` | Parakeet model pre-warmed when provider is parakeet (`PARAKEET_MODEL`). |
 | `programs.openwhispr.notesDirectory` | null or path | `null` | Notes directory linked from `~/Library/Application Support/open-whispr/notes`. |
 | `programs.openwhispr.openaiBaseUrl` | null or string | `null` | Base URL for OpenAI-compatible local model router (sets `OPENAI_BASE_URL`). |
 | `programs.openwhispr.environment` | attrs of strings | `{}` | Additional non-secret environment variables passed to session and launchd agent. |

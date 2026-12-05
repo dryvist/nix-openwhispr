@@ -8,20 +8,20 @@ let
   cfg = config.programs.openwhispr;
   inherit (cfg) models package;
   app = "${package}/Applications/OpenWhispr.app";
-  env = {
-    OPENWHISPR_CHANNEL = "production";
-  }
-  # The app pre-warms its bundled server at startup whenever these are set,
-  # whatever the transcription mode, so a self-hosted endpoint leaves them out.
-  // lib.optionalAttrs (cfg.transcription == null) {
-    LOCAL_TRANSCRIPTION_PROVIDER = cfg.localTranscriptionProvider;
-    LOCAL_WHISPER_MODEL = cfg.whisperModel;
-    PARAKEET_MODEL = cfg.parakeetModel;
-  }
-  // lib.optionalAttrs (cfg.openaiBaseUrl != null) {
-    OPENAI_BASE_URL = cfg.openaiBaseUrl;
-  }
-  // cfg.environment;
+  # The app pre-warms its bundled server at startup whenever the engine variables
+  # are set, whatever the transcription mode, so a self-hosted endpoint leaves them out.
+  env =
+    lib.optionalAttrs (cfg.transcription == null) (
+      lib.filterAttrs (_: value: value != null) {
+        LOCAL_TRANSCRIPTION_PROVIDER = cfg.localTranscriptionProvider;
+        LOCAL_WHISPER_MODEL = cfg.whisperModel;
+        PARAKEET_MODEL = cfg.parakeetModel;
+      }
+    )
+    // lib.optionalAttrs (cfg.openaiBaseUrl != null) {
+      OPENAI_BASE_URL = cfg.openaiBaseUrl;
+    }
+    // cfg.environment;
   appData = import ./app-data.nix { inherit lib pkgs; };
   appDatabase = "${config.home.homeDirectory}/Library/Application Support/open-whispr/transcriptions.db";
   actionList = lib.mapAttrsToList (name: action: action // { inherit name; }) cfg.actions;
