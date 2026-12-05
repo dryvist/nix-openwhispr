@@ -4,12 +4,15 @@ OpenWhispr combines declarative Nix packaging with macOS-managed state:
 
 - **Declarative (managed by Nix and Home Manager)**:
   - Application binary packaging and version pinning.
-  - Hash-pinned baseline model cache layout in `~/.cache/openwhispr/`.
+  - Hash-pinned baseline model cache layout in `~/.cache/openwhispr/`, with
+    `modelBootstrap`.
   - User launch agent lifecycle
-    (`~/Library/LaunchAgents/com.dryvist.nix-openwhispr.plist`).
-  - Session and launchd environment variables (`OPENWHISPR_CHANNEL`,
-    `LOCAL_TRANSCRIPTION_PROVIDER`, `LOCAL_WHISPER_MODEL`, `PARAKEET_MODEL`,
-    `OPENAI_BASE_URL`, and custom `environment`).
+    (`~/Library/LaunchAgents/com.dryvist.nix-openwhispr.plist`), with
+    `autoStart`.
+  - Session and launch agent environment variables
+    (`LOCAL_TRANSCRIPTION_PROVIDER`, `LOCAL_WHISPER_MODEL`, `PARAKEET_MODEL`,
+    `OPENAI_BASE_URL`, and custom `environment`), each only when its option is
+    set.
   - Target directory symlink for notes
     (`~/Library/Application Support/open-whispr/notes` -> `cfg.notesDirectory`).
   - Folders, dictionary words, and actions in the application database, when
@@ -22,8 +25,8 @@ OpenWhispr combines declarative Nix packaging with macOS-managed state:
     choose **Local** or **Self-hosted** for each scope. OpenWhispr posts
     transcription to `<base>/audio/transcriptions` and chat scopes to
     `<base>/chat/completions`. With every scope self-hosted, OpenWhispr stops
-    its bundled Whisper/Parakeet and LLM servers. Leave
-    `programs.openwhispr.modelBootstrap` enabled only when a scope stays on
+    its bundled Whisper/Parakeet and LLM servers. Enable
+    `programs.openwhispr.modelBootstrap` only when a scope stays on
     **Local**.
   - **Save notes as files**: In Settings > Notes, enable **Save notes as
     files**. When enabled, OpenWhispr writes markdown notes to
@@ -37,8 +40,8 @@ The package preserves and verifies the upstream Developer ID signature and
 notarization; it does not replace them with an ad-hoc signature. `models.json`
 records the helper and model provenance used by the pinned release.
 
-Home Manager enables the pinned Whisper, diarization, and semantic-search
-bootstrap by default. Parakeet and local LLM models remain owned by the
+With `modelBootstrap`, Home Manager links the pinned Whisper, diarization, and
+semantic-search models. Parakeet and local LLM models remain owned by the
 upstream model manager or the consuming `nix-ai`/`nix-darwin` configuration;
 this package does not duplicate or scan the shared Hugging Face/MLX cache.
 

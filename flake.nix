@@ -133,20 +133,34 @@
         }
         // nixpkgs.lib.optionalAttrs (nixpkgs.lib.elem system darwinSystems) {
           module =
-            (home-manager.lib.homeManagerConfiguration {
-              inherit pkgs;
-              modules = [
-                ./modules/home-manager.nix
-                {
-                  home = {
-                    username = "ci";
-                    homeDirectory = "/Users/ci";
-                    stateVersion = "26.05";
-                  };
-                  programs.openwhispr.enable = true;
-                }
-              ];
-            }).activationPackage;
+            let
+              hm = home-manager.lib.homeManagerConfiguration {
+                inherit pkgs;
+                modules = [
+                  ./modules/home-manager.nix
+                  {
+                    home = {
+                      username = "ci";
+                      homeDirectory = "/Users/ci";
+                      stateVersion = "26.05";
+                    };
+                    programs.openwhispr.enable = true;
+                  }
+                ];
+              };
+              cfg = hm.config;
+            in
+            # Enabling alone is a plain install: nothing started, linked or configured.
+            assert !(cfg.launchd.agents ? openwhispr);
+            assert
+              !(nixpkgs.lib.any (nixpkgs.lib.hasPrefix ".cache/openwhispr/") (builtins.attrNames cfg.home.file));
+            assert !(cfg.home.sessionVariables ? OPENWHISPR_CHANNEL);
+            assert !(cfg.home.sessionVariables ? LOCAL_TRANSCRIPTION_PROVIDER);
+            assert !(cfg.home.sessionVariables ? LOCAL_WHISPER_MODEL);
+            assert !(cfg.home.sessionVariables ? PARAKEET_MODEL);
+            assert !(cfg.home.activation ? openwhisprSettings);
+            assert !(cfg.home.activation ? openwhisprAppData);
+            hm.activationPackage;
           module-full =
             let
               hm = home-manager.lib.homeManagerConfiguration {
@@ -161,6 +175,7 @@
                     };
                     programs.openwhispr = {
                       enable = true;
+                      autoStart = true;
                       notesDirectory = "/tmp/openwhispr";
                       openaiBaseUrl = "http://localhost:8000/v1";
                       environment = {
