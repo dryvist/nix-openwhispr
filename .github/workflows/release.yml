@@ -63,6 +63,9 @@ jobs:
           - system: x86_64-darwin
             runner: macos-15-intel
             artifact: openwhispr-x86_64-darwin
+            # Nix 2.36 and later ship no Intel macOS binary.
+            nix-url: https://releases.nixos.org/nix/nix-2.35.6/install
+            nix-sha256: 6f7bf206efb54cd4941fb274930dbc74fdfc16fcb06757ef261c8d7d69cfd60e
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -70,6 +73,8 @@ jobs:
           persist-credentials: false
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32
         with:
+          install_url: ${{ matrix.nix-url }}
+          install_sha256: ${{ matrix.nix-sha256 }}
           extra_nix_config: |
             extra-experimental-features = nix-command flakes
       - name: Build package
