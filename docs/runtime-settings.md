@@ -1,4 +1,4 @@
-## Runtime settings
+# Runtime settings
 
 OpenWhispr combines declarative Nix packaging with macOS-managed state:
 
@@ -136,4 +136,3 @@ obtain credentials through OpenBao, and expose only authenticated LAN routes.
 The local client must remain fully useful when every remote service is offline.
 No recording, transcript, or voice profile is uploaded unless the user
 explicitly selects a remote route.
-

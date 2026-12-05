@@ -157,7 +157,7 @@ Set options under `programs.openwhispr` in a Home Manager configuration.
 | `programs.openwhispr.notesDirectory` | null or path | `null` | Notes directory linked from `~/Library/Application Support/open-whispr/notes`. |
 | `programs.openwhispr.openaiBaseUrl` | null or string | `null` | Base URL for OpenAI-compatible local model router (sets `OPENAI_BASE_URL`). |
 | `programs.openwhispr.environment` | attrs of strings | `{}` | Additional non-secret environment variables passed to session and launchd agent. |
-| `programs.openwhispr.inference.<scope>` | null or `{ url, model }` | `null` | Self-hosted endpoint for one [scope](docs/runtime-settings.md#declarative-settings). |
+| `programs.openwhispr.inference.<scope>` | null or `{ url, model }` | `null` | Self-hosted [scope](docs/runtime-settings.md#declarative-settings) endpoint. |
 | `programs.openwhispr.transcription` | null or `{ url, model }` | `null` | Self-hosted OpenAI-compatible speech-to-text endpoint. |
 | `programs.openwhispr.settings` | attrs of strings | `{}` | Raw app settings to write. These win over values from `inference` and `transcription`. |
 | `programs.openwhispr.folders` | list of strings | `[]` | Folder names to ensure in the application database. A slash stays part of the name. |
