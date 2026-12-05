@@ -1,4 +1,4 @@
-name: CI
+name: CI Gate
 
 on:
   pull_request:
@@ -84,14 +84,16 @@ jobs:
           name: openwhispr-ci-aarch64-darwin
           path: openwhispr-ci.zip*
 
-  codeql:
-    runs-on: ubuntu-latest
+  # CodeQL analysis comes from the repository's default setup, which rejects
+  # results uploaded by a workflow job.
+  gate:
+    needs: [nix, shell, darwin-build]
+    if: github.event_name == 'pull_request'
     permissions:
       contents: read
-      security-events: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
-        with:
-          languages: actions
-      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
+      pull-requests: read
+      actions: write
+    uses: JacobPEvans/.github/.github/workflows/_ci-gate.yml@v1
+    with:
+      profile: nix
+      all_systems: false
